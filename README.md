@@ -151,6 +151,36 @@ supabase functions deploy send-brimot-invoice --no-verify-jwt
 
 ---
 
+## Edge Function — request-password-reset
+
+Envoie un e-mail de réinitialisation de mot de passe via Brevo (lien Supabase recovery
+vers `/login/reset-password.html`).
+
+### Secrets requis
+
+| Variable | Description |
+|---|---|
+| `BREVO_API_KEY` | Clé API Brevo |
+| `BRIMOT_FROM_EMAIL` | Adresse expéditrice vérifiée chez Brevo |
+| `BRIMOT_APP_URL` | URL publique de l'app (ex. `https://brimot-facturation.didier-gysling.workers.dev`) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Clé service_role (génération du lien recovery) |
+
+### Déployer la fonction
+
+```bash
+supabase functions deploy request-password-reset --no-verify-jwt
+```
+
+### Configuration Supabase Auth
+
+Dans **Authentication → URL Configuration**, ajouter l'URL de redirection :
+
+```
+https://<votre-domaine>/login/reset-password.html
+```
+
+---
+
 ## Déploiement Cloudflare Pages
 
 ### Paramètres
@@ -200,6 +230,8 @@ Pages. Il est inclus dans ce dépôt.
 - [ ] `https://votre-domaine/facture-view.html?data=...` affiche la facture correctement
 - [ ] Déconnexion → retour sur `/login/` avec session effacée
 - [ ] Accès direct à `/app/` sans session → redirection automatique vers `/login/`
+- [ ] « Mot de passe oublié ? » → e-mail reçu avec lien Brimot (pas Colixo)
+- [ ] Lien e-mail → page `/login/reset-password.html` → nouveau mot de passe → connexion OK
 
 ---
 

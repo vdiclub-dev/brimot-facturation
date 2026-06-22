@@ -145,9 +145,28 @@
       margin-bottom: 16px;
       line-height: 1.5;
     }
-    .alert.error  { background: rgba(232,49,26,.1); border: 1px solid rgba(232,49,26,.25); color: #fca5a5; }
-    .alert.info   { background: rgba(14,165,233,.08); border: 1px solid rgba(14,165,233,.2); color: var(--brimot); }
-    .alert.show   { display: block; }
+    .alert.error   { background: rgba(232,49,26,.1); border: 1px solid rgba(232,49,26,.25); color: #fca5a5; }
+    .alert.info    { background: rgba(14,165,233,.08); border: 1px solid rgba(14,165,233,.2); color: var(--brimot); }
+    .alert.success { background: rgba(34,197,94,.08); border: 1px solid rgba(34,197,94,.25); color: #86efac; }
+    .alert.show    { display: block; }
+
+    .btn-forgot {
+      display: block;
+      width: 100%;
+      margin-top: 14px;
+      padding: 0;
+      background: none;
+      border: none;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted2);
+      cursor: pointer;
+      text-align: center;
+      transition: color .2s;
+    }
+    .btn-forgot:hover:not(:disabled) { color: var(--brimot); }
+    .btn-forgot:disabled { opacity: .55; cursor: not-allowed; }
 
     .spinner {
       width: 18px; height: 18px;
@@ -198,6 +217,7 @@
       <div class="spinner"></div>
       <span class="btn-label">Se connecter</span>
     </button>
+    <button type="button" class="btn-forgot" id="forgotBtn">Mot de passe oublié ?</button>
   </form>
 
   <div class="footer">
@@ -212,7 +232,9 @@
   var db = window.SUPABASE_CLIENT;
   var form = document.getElementById('loginForm');
   var btn  = document.getElementById('submitBtn');
+  var forgotBtn = document.getElementById('forgotBtn');
   var alertBox = document.getElementById('alertBox');
+  var supabaseUrl = (window.SUPABASE_CONFIG && window.SUPABASE_CONFIG.url) || '';
 
   function showAlert(type, msg) {
     alertBox.className = 'alert show ' + type;
@@ -241,6 +263,39 @@
     } catch (_) {}
   }
   checkExistingSession();
+
+  forgotBtn.addEventListener('click', async function () {
+    hideAlert();
+
+    var email = document.getElementById('email').value.trim().toLowerCase();
+    if (!email) {
+      showAlert('error', 'Saisissez votre adresse e-mail pour réinitialiser le mot de passe.');
+      document.getElementById('email').focus();
+      return;
+    }
+
+    if (!supabaseUrl) {
+      showAlert('error', 'Configuration Supabase manquante. Vérifiez js/config.js.');
+      return;
+    }
+
+    forgotBtn.disabled = true;
+    forgotBtn.textContent = 'Envoi en cours…';
+
+    try {
+      await fetch(supabaseUrl + '/functions/v1/request-password-reset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email })
+      });
+    } catch (_) {
+      // Ne pas révéler d'état interne (réseau, compte inexistant, etc.)
+    }
+
+    forgotBtn.disabled = false;
+    forgotBtn.textContent = 'Mot de passe oublié ?';
+    showAlert('success', 'Si un compte existe pour cet e-mail, un lien de réinitialisation a été envoyé.');
+  });
 
   form.addEventListener('submit', async function (e) {
     e.preventDefault();

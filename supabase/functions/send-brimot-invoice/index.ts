@@ -8,7 +8,7 @@
  *   supabase functions deploy send-brimot-invoice --no-verify-jwt
  * (auth toujours vérifiée dans ce fichier via getUser + profiles.role)
  * Secrets : BREVO_API_KEY, optionnel BRIMOT_FROM_EMAIL, optionnel BRIMOT_REPLY_TO_EMAIL
- *   From : une seule adresse sur un domaine vérifié chez Brevo (ex. noreply@colixo.ch) suffit pour l’envoi.
+ *   From : une seule adresse sur un domaine vérifié chez Brevo (ex. noreply@brimot.ch) suffit pour l’envoi.
  *   Reply-To / signature : le client reçoit le bon contact si reply_to est envoyé (payload reply_to ou secret BRIMOT_REPLY_TO_EMAIL)
  *   et si la signature dans le corps mentionne le mail métier (ex. info@brimot.ch).
  */
