@@ -1,0 +1,10 @@
+# Fichiers techniques jamais servis par le site public (décision Didier, 7.12.2026).
+.git
+.gitignore
+.assetsignore
+.wrangler
+node_modules
+README.md
+SECURITY_NOTES.md
+supabase
+wrangler.jsonc
